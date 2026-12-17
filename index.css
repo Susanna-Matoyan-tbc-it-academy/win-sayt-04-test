@@ -1054,16 +1054,18 @@ ul { margin: 0; padding: 0; list-style: none; }
 
 /* =========================================================
    КОЛЛАЖ: конверт · арка · «Детали» · RSVP · фото · «Наша история»
-   Блок занимает всю ширину карточки; сверху и снизу — отступ (padding у .sec--collage).
-   Макет = 176 × 452 условных единиц, всё считается от ширины блока.
-   Место и размер каждой карточки задаются в HTML: --x --y --w --h --r --z
+   ЗАМЕНИТЕ этим блоком весь старый раздел «КОЛЛАЖ» в index.css
+   (от комментария «КОЛЛАЖ» до комментария «АНКЕТА ГОСТЯ»).
+   Макет = 176 × 452 условных единиц. У каждой карточки жёсткая рамка:
+   left/top/width/height считаются из --x --y --w --h, ничего не «течёт»,
+   поэтому вставленная картинка не может изменить ни размер, ни место.
    ========================================================= */
 .sec--collage {
   --rose-ink: #9b4f5e;
   --rose-soft: #8b5a63;
   position: relative;
   margin: 0;
-  padding: clamp(8px, 3vw, 16px) 0 clamp(28px, 9vw, 52px);   /* небольшой отступ сверху, побольше снизу */
+  padding: clamp(8px, 3vw, 16px) 0 clamp(28px, 9vw, 52px);   /* воздух сверху и снизу */
   overflow: hidden;
   isolation: isolate;
   background: transparent;   /* виден шёлк страницы */
@@ -1077,137 +1079,159 @@ ul { margin: 0; padding: 0; list-style: none; }
   aspect-ratio: 176 / 452;
 }
 
-/* ---------- Общая карточка ---------- */
-.piece {
+/* ---------- Карточка: жёсткая рамка ---------- */
+.collage .piece {
   position: absolute;
   display: block;
+  margin: 0;
   left: calc(var(--x) / 176 * 100%);
   top: calc(var(--y) / 452 * 100%);
   width: calc(var(--w) / 176 * 100%);
-  aspect-ratio: var(--w) / var(--h);
+  height: calc(var(--h) / 452 * 100%);
   rotate: var(--r, 0deg);
   z-index: var(--z, 1);
+  color: var(--rose-soft);
   text-decoration: none;
   transition: scale .5s var(--ease), rotate .5s var(--ease);
 }
 
-.collage .art,
-.collage .heart > .slot,
-.collage .rsvp__seal {
-  position: absolute;
-  display: block;
-}
+/* ---------- Слои внутри карточки (всегда фиксированы, картинка только заполняет) ---------- */
+.collage .slot { padding: 0; }
 
 .collage .art,
-.collage .heart__bg {
+.collage .lay,
+.collage .photo { position: absolute; display: block; overflow: hidden; }
+
+.collage .art { inset: 0; width: 100%; height: 100%; overflow: visible; }
+
+/* слой в единицах от рамки карточки: --lx --ly --lw --lh */
+.collage .lay {
+  left: calc(var(--lx) / var(--w) * 100%);
+  top: calc(var(--ly) / var(--h) * 100%);
+  width: calc(var(--lw) / var(--w) * 100%);
+  height: calc(var(--lh) / var(--h) * 100%);
+  overflow: visible;
+}
+
+.collage .art > img,
+.collage .art > svg,
+.collage .lay > img,
+.collage .lay > svg {
+  position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
+  object-fit: contain;
+  transform: translate(var(--ix, 0%), var(--iy, 0%)) scale(var(--is, 1));
 }
-
-.collage .slot > img,
-.collage .slot > svg { width: 100%; height: 100%; object-fit: contain; }
 
 .collage .slot:empty::before { font-size: max(8px, 1.9cqw); }
 
-/* Запасные формы, пока ваши картинки не вставлены (показывают реальные размеры) */
-.env .art:empty { background: linear-gradient(160deg, #f9dfe1, #f2c4ca); border-radius: 6px; border-color: #efbac3; }
-.rsvp__seal:empty { border-radius: 50%; border: 0; background: #b23a4e; }
-.rsvp__seal:empty::before { content: none; }
+/* Запасные формы, пока картинки не вставлены (показывают реальные размеры из макета) */
+.env .art:empty    { background: linear-gradient(160deg, #f9dfe1, #f2c4ca); border-radius: 6px; border-color: #efbac3; }
+.arch .art:empty   { border-radius: 999px 999px 8px 8px; background: #f9e3e4; border: 2px solid #efbac3; }
+.card-sq .art:empty{ background: #f9dcdf; border-radius: 6px; border-color: #efbac3; }
+.wreath .art:empty { border-radius: 50%; background: radial-gradient(circle, #fff7f5 0 54%, #f3c3cb 55% 100%); border: 0; }
+.rsvp .art:empty   { background: linear-gradient(160deg, #f9dfe1, #f2c4ca); border-radius: 6px; border-color: #efbac3; }
+.seal:empty        { border-radius: 50%; border: 0; background: #b23a4e; }
+.seal:empty::before,
+.heart__ill:empty::before { content: none; }
+.heart__bg:empty   { border-radius: 48% 48% 50% 50% / 40% 40% 60% 60%; background: #fbe9ea; border: 3px solid #fff; box-shadow: 0 6px 14px -6px rgba(155, 79, 94, .4); }
+.heart__ill:empty  { background: rgba(185, 115, 125, .35); border: 0; border-radius: 4px; }
 
-.arch .art:empty    { border-radius: 999px 999px 8px 8px; background: #f9e3e4; border: 2px solid #efbac3; place-items: start center; }
-.card-sq .art:empty { background: #f9dcdf; border-radius: 6px; border-color: #efbac3; }
-.wreath .art:empty  { border-radius: 50%; background: radial-gradient(circle, #fff7f5 0 54%, #f3c3cb 55% 100%); border: 0; place-items: end center; }
-.rsvp .art:empty    { background: linear-gradient(160deg, #f9dfe1, #f2c4ca); border-radius: 6px; border-color: #efbac3; }
-
-/* ---------- Печать на конверте RSVP: % от конверта (86 × 68) ---------- */
-.rsvp__seal { z-index: 2; left: 40.7%; top: 63.2%; width: 20.9%; aspect-ratio: 1; }
-
-/* ---------- ПОЛАРОИДЫ: рамку рисует CSS, внутрь — квадратное фото ---------- */
+/* ---------- ПОЛАРОИДЫ: рамку рисует CSS, окно под фото фиксированное ---------- */
 .collage .polaroid {
-  aspect-ratio: auto;
-  margin: 0;
-  padding: 1.7cqw 1.7cqw 5.4cqw;
-  background: #fff;
-  box-shadow: 0 10px 28px -10px rgba(108, 34, 48, .35), 0 2px 5px rgba(108, 34, 48, .12);
+  background: linear-gradient(170deg, #f7f6f3, #ecebe7);
+  box-shadow: 0 8px 16px -8px rgba(60, 40, 40, .45), 0 1px 3px rgba(60, 40, 40, .25);
 }
 
-.collage .polaroid .slot--sq {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 1px;
+.collage .photo {
+  left: calc(var(--il) / var(--w) * 100%);
+  top: calc(var(--it) / var(--h) * 100%);
+  right: calc(var(--ir) / var(--w) * 100%);
+  bottom: calc(var(--ib) / var(--h) * 100%);
+  background: #d9d3d0;
 }
 
-.collage .polaroid .slot--sq > img { object-fit: cover; }
-
-/* ---------- СЕРДЦЕ: внутренние слои в % от сердца (96 × 97) ---------- */
-.heart__ill { z-index: 2; left: 31.3%; top: 48.5%; width: 54.2%; aspect-ratio: 52 / 54; }
-.heart__bow { z-index: 3; left: -4.2%;  top: -7.2%;  width: 45.8%; aspect-ratio: 44 / 40; }
-
-.heart__bg:empty {
-  border-radius: 48% 48% 50% 50% / 40% 40% 60% 60%;
-  background: #fbe9ea;
-  border: 3px solid #fff;
-  box-shadow: 0 6px 14px -6px rgba(155, 79, 94, .4);
-}
-
-/* ---------- ТЕКСТЫ НА КАРТОЧКАХ (размеры от ширины блока) ---------- */
-.card-text {
+.collage .photo > img {
   position: absolute;
   inset: 0;
-  z-index: 4;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+.collage .photo:empty { border: 1.5px dashed var(--silk-pink-400); border-radius: 0; }
+
+/* Лента на верхнем полароиде */
+.collage .polaroid--tape::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 27%;
+  width: 54%;
+  top: -13%;
+  height: 18%;
+  background: linear-gradient(180deg, #e8dcc2, #d9c7a2);
+  opacity: .95;
+  clip-path: polygon(0 0, 100% 4%, 98% 100%, 2% 96%);
+}
+
+/* ---------- ТЕКСТЫ ----------
+   Всё в тех же единицах макета, что и карточки:
+   --ty = центр строки от верха карточки, --fs = размер шрифта.
+   Поэтому на любом экране текст масштабируется вместе с блоком. */
+.collage .card-text {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--cl, 0) / var(--w) * 100%);
+  width: calc(var(--cw, var(--w)) / var(--w) * 100%);
+  z-index: 6;
   text-align: center;
-  color: var(--rose-soft);
+  color: #8b5a63;
   font-family: "Cormorant Garamond", Georgia, serif;
+  font-variant-numeric: lining-nums;
   pointer-events: none;
 }
 
-.caps {
+.collage .t {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--ty) / var(--h) * 100%);
+  transform: translateY(-50%);
   margin: 0;
+  font-size: calc(var(--fs, 4) * 100cqw / 176);
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .2em;
-  line-height: 1.5;
-  font-size: max(8.5px, 2.2cqw);
+  line-height: 1.12;
+  white-space: nowrap;
 }
 
-.script-ink {
-  font-family: var(--font-script);
-  color: var(--rose-ink);
+.collage .caps { text-transform: uppercase; letter-spacing: .03em; }
+
+.collage .script-ink {
+  font-family: "Parisienne", "Great Vibes", cursive;
+  color: #8d5561;
   font-weight: 400;
   line-height: 1;
 }
 
-/* Арка */
-.arch-text { padding: 21% 9% 8%; justify-content: space-between; }
-.arch-text .num { margin: 0; font-weight: 500; font-size: max(34px, 12.4cqw); line-height: .9; color: var(--rose-ink); }
-.arch-text .city { margin: 0; font-size: max(18px, 5.4cqw); }
-.arch-text .addr { letter-spacing: .14em; }
-.arch-text .note { margin: 0; font-size: max(14px, 4cqw); }
+.collage .num { font-weight: 500; line-height: 1; color: #86505c; }
 
-/* Квадратная карточка */
-.sq-text { padding: 9% 8% 8%; justify-content: space-between; }
-.sq-text .names { margin: 0; font-size: max(24px, 7.6cqw); }
-.sq-text .names span { display: block; }
+.collage .orn {
+  left: 50%;
+  right: auto;
+  width: calc(34 * 100cqw / 176);
+  height: calc(2.85 * 100cqw / 176);
+  transform: translate(-50%, -50%);
+  overflow: visible;
+}
 
-/* Венок */
-.wreath-text { justify-content: center; gap: 1.4cqw; padding: 0 16%; }
-.wreath-text .ttl { margin: 0; font-size: max(26px, 8.6cqw); }
-.wreath-text .caps { font-size: max(8px, 2cqw); }
-
-/* Конверт RSVP */
-.rsvp-text { justify-content: center; gap: 1.2cqw; padding: 0 10% 6%; }
-.rsvp-text .ttl { margin: 0; font-size: max(26px, 8.2cqw); }
-.rsvp-text .caps { font-size: max(8px, 2cqw); }
-
-/* Сердце */
-.heart-text { padding: 17% 14% 0; justify-content: flex-start; }
-.heart-text .ttl { margin: 0; font-size: max(24px, 7.4cqw); transform: rotate(-7deg); }
+.collage .our { rotate: -5deg; }
 
 /* ---------- ЛЕПЕСТКИ-УКРАШЕНИЯ ---------- */
 .petal-d {
@@ -1231,9 +1255,7 @@ ul { margin: 0; padding: 0; list-style: none; }
   50%      { transform: translate3d(5px, 9px, 0) rotate(calc(var(--pr) + 22deg)); }
 }
 
-/* ---------- ПОЯВЛЕНИЕ: карточки ложатся по очереди, как на столе ----------
-   Это анимация, а не transition — задержка действует только при появлении
-   и не тормозит наведение мыши. */
+/* ---------- ПОЯВЛЕНИЕ: карточки ложатся по очереди ---------- */
 .js .collage:not(.is-visible) .piece,
 .js .collage:not(.is-visible) .petal-d { opacity: 0; }
 
@@ -1661,7 +1683,17 @@ html.intro-active body { overflow: hidden; height: 100%; }
   .js .invitation { transition: none; }
   .intro-active .invitation { transform: none; }
 }
+/* увеличиваем картинки, чтобы компенсировать пустые поля */
+.collage .env     { --is: 1.42; --ix: -2%; --iy: -1.5%; }  /* конверт */
+.collage .arch    { --is: 1.13; }                           /* арка */
+.collage .card-sq { --is: 1.23; --ix: 2%;  --iy: .5%; }     /* квадратная карточка */
 
-.ramka-01s{
-  padding-bottom: 20px;
+/* меньше места над конвертом */
+.sec.sec--collage {
+  padding-top: 0;
+  margin-top: calc(-1 * min(11vw, 56px));
+  z-index: 1;
 }
+
+.collage .wreath { --is: 1.28; }  /* венок крупнее */
+.collage .heart  { --is: 1.35; }  /* сердце крупнее */

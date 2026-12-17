@@ -18,7 +18,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Great+Vibes&family=Parisienne&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="./index.css">
   <script src="./index.js" defer></script>
@@ -244,110 +244,123 @@
     </section>
 
     <!-- ===================== КОЛЛАЖ: КОНВЕРТ, ДЕТАЛИ, RSVP, ФОТО =====================
-         КАК УСТРОЕН БЛОК
-         • Макет = 176 × 452 условных единиц. Размер и место каждой карточки записаны
-           прямо в style="" в этих единицах:
-              --x  отступ слева      --y  отступ сверху
-              --w  ширина            --h  высота
-              --r  поворот           --z  слой (что выше)
-           Хотите сдвинуть или увеличить карточку — меняйте только эти числа.
-         • Всё масштабируется вместе с шириной экрана.
-         • Внутрь слота вставляйте картинку так:
-              <div class="slot art"><img src="images/arch.png" alt=""></div>
-           Пунктирная рамка пропадёт сама. Ненужные слоты удалите.
-         • Сверху и снизу у блока есть воздух (отступ) — меняется в index.css: .sec--collage { padding: ... }
-         • Тексты на карточках уже стоят.
+         ЗАМЕНИТЕ этим блоком старый <section class="sec sec--collage"> ... </section>
+
+         КАК УСТРОЕН БЛОК (главное)
+         • Макет = 176 × 452 условных единиц, всё масштабируется вместе с экраном.
+         • У каждой карточки ЖЁСТКАЯ рамка: --x --y (место), --w --h (размер), --r (поворот), --z (слой).
+           Эти числа сняты с макета. Картинка внутри рамки только заполняет её
+           (cover для фото, contain для картинок) и НИЧЕГО не двигает и не растягивает —
+           любое фото любой пропорции встаёт в то же окно.
+         • Тексты привязаны к рамке: --ty = высота центра строки в единицах от верха карточки.
+         • Подвинуть/увеличить только КАРТИНКУ внутри рамки (рамка и текст остаются на месте):
+           добавьте в style у карточки  --ix:2%; --iy:-3%; --is:1.05
+           (сдвиг по X, сдвиг по Y, масштаб).
+         • Внутрь пустого слота вставляйте:  <img src="./file.png" alt="">
+           Пунктир исчезнет сам, размеры не изменятся.
          ================================================================ -->
-    <section class="sec sec--collage" id="collage" aria-label="Wedding details">
+    <section class="sec sec--collage conteiner" id="collage" aria-label="Wedding details">
       <div class="collage" data-stagger>
 
-        <!-- 1. КОНВЕРТ ЦЕЛИКОМ (картинка уже с фото внутри). Только размер и место.
-             В самой картинке есть прозрачные поля, поэтому рамка больше видимого конверта.
-             Больше/меньше: меняйте --w и --h вместе. Выше/ниже: --y. Левее/правее: --x. -->
-        <div class="piece env" style="--x:-5; --y:-33; --w:143; --h:145; --z:2; --i:0">
-          <div class="slot art" data-label="Конверт целиком · 640×650 PNG" aria-hidden="true"><img src="./konvert.png" alt=""></div>
+        <!-- 1. КОНВЕРТ С ЦВЕТАМИ И ФОТО (картинка уже со всем внутри)
+             Видимая часть на макете: 112 × 121. Обрежьте PNG по краю конверта, пропорция 112:121
+             (например 672 × 726). Если в PNG остались прозрачные поля — подгоняйте --ix --iy --is. -->
+        <div class="piece env" style="--x:10; --y:9; --w:112; --h:121; --z:2; --i:0">
+          <div class="slot art" aria-hidden="true"><img src="./konvert.png" alt=""></div>
         </div>
 
-        <!-- 2. ОТКРЫТКА-АРКА (92×118) -->
-        <div class="piece arch " style="--x:80; --y:98; --w:92; --h:100; --z:4; --i:1,">
-          <div class="slot art ramka-01" aria-hidden="true"><img src="./ramka-01.png" alt=""></div>
-          <div class="card-text arch-text">
-            <p class="caps day">Saturday</p>
-            <p class="num">17</p>
-            <p class="caps when">November 2035 · 4:00 PM</p>
-            <p class="script-ink city">Saint Petersburg</p>
-            <p class="caps addr">Admiralteyskaya Emb., 13/1</p>
-            <p class="script-ink note ramka-01s">Reception to follow</p>
+        <!-- 2. ОТКРЫТКА-АРКА · 77.5 × 100 (пропорция 31:40, например 620 × 800) -->
+        <div class="piece arch" style="--x:80.5; --y:97; --w:77.5; --h:100; --z:4; --i:1">
+          <div class="slot art" aria-hidden="true"><img src="./ramka-01.png" alt=""></div>
+          <div class="card-text">
+            <p class="t caps" style="--ty:17.2; --fs:4.5">Saturday</p>
+            <p class="t num" style="--ty:31.8; --fs:17.7">17</p>
+            <p class="t when" style="--ty:45.7; --fs:4.8">NOVEMBER 2035 at 4:00 PM</p>
+            <svg class="t orn" style="--ty:56.2" viewBox="0 0 120 10" aria-hidden="true">
+              <path d="M2 5h32M86 5h32" stroke="currentColor" stroke-width=".8" fill="none"/>
+              <path d="M36 1.6l3.4 3.4L36 8.4M41 1.6l3.4 3.4L41 8.4M46 1.6l3.4 3.4L46 8.4M84 1.6L80.6 5 84 8.4M79 1.6L75.6 5 79 8.4M74 1.6L70.6 5 74 8.4" stroke="currentColor" stroke-width=".9" fill="none"/>
+              <path d="M60 8.2C54 4.6 55 1.4 57.6 1.4 59 1.4 60 2.4 60 3.2 60 2.4 61 1.4 62.4 1.4 65 1.4 66 4.6 60 8.2z" fill="currentColor"/>
+            </svg>
+            <p class="t " style="--ty:66.8; --fs:5">Saint Petersburg</p>
+            <p class="t caps" style="--ty:72.8; --fs:3.8">Admiralteyskaya Emb., 13/1</p>
+            <p class="t " style="--ty:89; --fs:4.1">Reception to Follow</p>
           </div>
         </div>
 
-        <!-- 3. КВАДРАТНАЯ КАРТОЧКА (86×92) -->
-        <div class="piece card-sq" style="--x:12; --y:140; --w:86; --h:92; --r:-1.5deg; --z:4; --i:3">
+        <!-- 3. КВАДРАТНАЯ КАРТОЧКА · 78.5 × 97.5 вместе с цветами слева-внизу (пропорция 157:195, например 628 × 780) -->
+        <div class="piece card-sq" style="--x:7; --y:137; --w:78.5; --h:97.5; --z:3; --i:2">
           <div class="slot art" aria-hidden="true"><img src="./ramka-02.png" alt=""></div>
-          <div class="card-text sq-text">
-            <p class="caps">Invite you to<br>the wedding of</p>
-            <p class="script-ink names"><span>Christian</span><span>&amp; Amelia</span></p>
-            <p class="caps">Together with<br>their families</p>
+          <div class="card-text" style="--cl:1.3">
+            <p class="t caps" style="--ty:15; --fs:4.15">Celebrate with us<br>the wedding of</p>
+            <p class="t script-ink" style="--ty:34.6; --fs:12.4">Christian</p>
+            <p class="t script-ink" style="--ty:45.9; --fs:10.5">&amp;</p>
+            <p class="t script-ink" style="--ty:56.8; --fs:12.2">Amelia</p>
+            <p class="t caps" style="--ty:75.3; --fs:4.1">Together with their<br>families</p>
           </div>
         </div>
 
-        <!-- 4. ВЕНОК «ДЕТАЛИ» (88×88) → ведёт на блок «Место торжества» -->
-        <a class="piece wreath" href="#venue" style="--x:82; --y:214; --w:88; --h:88; --z:5; --i:4" aria-label="Wedding details">
-          <div class="slot art" data-label="Венок · 520×520 PNG" aria-hidden="true"></div>
-          <div class="card-text wreath-text">
-            <p class="script-ink ttl">The<br>Details</p>
-            <p class="caps">Click<br>to know</p>
+        <!-- 4. ВЕНОК «ДЕТАЛИ» · 82.5 × 82.5 (квадрат, например 600 × 600) → ведёт на «Место торжества» -->
+        <a class="piece wreath" href="#venue" style="--x:82.5; --y:199.7; --w:82.5; --h:82.5; --z:5; --i:3" aria-label="Wedding details">
+          <div class="slot art" aria-hidden="true"><img src="./venok-cvetov.png" alt=""></div>
+          <div class="card-text" style="--cl:0.8">
+            <p class="t caps" style="--ty:32.8; --fs:6">The</p>
+            <p class="t script-ink" style="--ty:44.6; --fs:16.8">Details</p>
           </div>
         </a>
 
-        <!-- 5. ЗАКРЫТЫЙ КОНВЕРТ RSVP (86×68) → ведёт на анкету -->
-        <a class="piece rsvp" href="#rsvp-section" style="--x:8; --y:244; --w:86; --h:68; --r:-2deg; --z:4; --i:5" aria-label="Go to the RSVP form">
-          <div class="slot art" data-label="Конверт RSVP · 510×400 PNG" aria-hidden="true"></div>
-          <div class="slot rsvp__seal" data-label="Печать · 105×105" aria-hidden="true"></div>
-          <div class="card-text rsvp-text">
-            <p class="script-ink ttl">Kindly<br>RSVP</p>
-            <p class="caps">Click to RSVP</p>
+        <!-- 5. ЗАКРЫТЫЙ КОНВЕРТ RSVP · 93.5 × 67 (пропорция 187:134, например 748 × 536) → ведёт на анкету -->
+        <a class="piece rsvp" href="#rsvp-section" style="--x:10; --y:243.5; --w:93.5; --h:67; --z:4; --i:4" aria-label="Go to the RSVP form">
+          <div class="slot art" aria-hidden="true"><img src="./konvert-galeri.png" alt=""></div>
+          <div class="card-text" style="--cl:-1">
+            <p class="t script-ink" style="--ty:16.3; --fs:14.6">Kindly</p>
+            <p class="t caps" style="--ty:28; --fs:7.3">RSVP</p>
           </div>
         </a>
 
-        <!-- 6. ПОЛАРОИДЫ. Рамку рисует CSS — вставляйте только квадратное фото -->
-        <figure class="piece polaroid" style="--x:92; --y:286; --w:76; --r:-7deg; --z:6; --i:6">
-          <div class="slot slot--sq" data-label="Фото · 415×415 JPG"></div>
+        <!-- 6. ПОЛАРОИДЫ. Рамку рисует CSS, окно под фото фиксированное: --il --it --ir --ib = поля рамки.
+             Фото любой пропорции обрезается по окну (cover), рамка не меняется. -->
+        <!-- 6а. Горизонтальный, с лентой · окно 53.7 × 37.5 (3:2, например 1074 × 750) -->
+        <figure class="piece polaroid polaroid--tape" style="--x:97.75; --y:293.15; --w:57; --h:49.4; --r:16deg; --z:6; --i:5; --il:1.65; --it:2.5; --ir:1.65; --ib:9.4">
+          <!-- когда добавите фото: <img src="./foto-01.jpg" alt="" loading="lazy"> внутрь блока -->
+          <div class="slot photo" data-label="Фото 3:2"><img src="./Photo-02.jpeg" alt=""></div>
         </figure>
-        <figure class="piece polaroid" style="--x:12; --y:316; --w:60; --r:-6deg; --z:5; --i:7">
-          <div class="slot slot--sq" data-label="Фото ч/б · 320×320 JPG"></div>
+        <!-- 6б. Чёрно-белый · окно 44.6 × 44.1 (почти квадрат, например 900 × 890) -->
+        <figure class="piece polaroid" style="--x:16.55; --y:319.5; --w:48.8; --h:56.3; --r:-7deg; --z:5; --i:6; --il:2.1; --it:1.9; --ir:2.1; --ib:10.3">
+          <!-- когда добавите фото: <img src="./foto-02.jpg" alt="" loading="lazy"> внутрь блока -->
+          <div class="slot photo" data-label="Фото ч/б 1:1"><img src="./Photo-04.jpeg" alt=""></div>
         </figure>
-        <figure class="piece polaroid" style="--x:18; --y:376; --w:64; --r:3deg; --z:6; --i:8">
-          <div class="slot slot--sq" data-label="Фото · 345×345 JPG"></div>
+        <!-- 6в. Нижний · окно 44.9 × 39.1 (8:7, например 900 × 780) -->
+        <figure class="piece polaroid" style="--x:19.45; --y:379.7; --w:50; --h:52.2; --r:16.5deg; --z:6; --i:7; --il:2.7; --it:3.3; --ir:2.4; --ib:9.8">
+          <!-- когда добавите фото: <img src="./foto-03.jpg" alt="" loading="lazy"> внутрь блока -->
+          <div class="slot photo" data-label="Фото 8:7"><img src="./Photo-03.jpeg" alt=""></div>
         </figure>
 
-        <!-- 7. СЕРДЦЕ «НАША ИСТОРИЯ» (96×97): сердце, пара, бант -->
-        <div class="piece heart" style="--x:70; --y:345; --w:96; --h:97; --r:4deg; --z:8; --i:9">
-          <div class="slot heart__bg"  data-label="Сердце-стикер · 570×575 PNG" aria-hidden="true"></div>
-          <div class="slot heart__ill" data-label="Жених и невеста · 310×320 PNG" aria-hidden="true"></div>
-          <div class="slot heart__bow" data-label="Бант с розами · 260×235 PNG" aria-hidden="true"></div>
-          <div class="card-text heart-text">
-            <p class="script-ink ttl">Our<br>Story</p>
+        <!-- 7. СЕРДЦЕ «НАША ИСТОРИЯ» · общая рамка 96.5 × 101, три слоя внутри (--lx --ly --lw --lh в единицах) -->
+        <div class="piece heart" style="--x:67; --y:340.5; --w:96.5; --h:101; --z:8; --i:8">
+               <div class="slot art" aria-hidden="true"><img src="./story.png" alt=""></div>
+          <div class="card-text">
+            <p class="t script-ink our" style="--ty:32.9; --fs:14.7">Our</p>
+            <p class="t caps" style="--ty:44.6; --fs:11.3">Story</p>
           </div>
         </div>
 
-        <!-- 8. ЛЕПЕСТКИ-УКРАШЕНИЯ (рисуются CSS) -->
-        <span class="petal-d" aria-hidden="true" style="--px:85.2%;--py:8.4%;--ps:6.8cqw;--pr:20deg;--pd:-0.0s"></span>
-        <span class="petal-d" aria-hidden="true" style="--px:70.5%;--py:18.6%;--ps:5.1cqw;--pr:-30deg;--pd:-0.7s"></span>
-        <span class="petal-d" aria-hidden="true" style="--px:89.8%;--py:24.8%;--ps:5.7cqw;--pr:50deg;--pd:-1.4s"></span>
-        <span class="petal-d" aria-hidden="true" style="--px:59.1%;--py:46.0%;--ps:4.5cqw;--pr:15deg;--pd:-2.1s"></span>
-        <span class="petal-d" aria-hidden="true" style="--px:94.3%;--py:57.1%;--ps:5.1cqw;--pr:-40deg;--pd:-2.8s"></span>
-        <span class="petal-d" aria-hidden="true" style="--px:34.1%;--py:71.2%;--ps:5.1cqw;--pr:35deg;--pd:-3.5s"></span>
-        <span class="petal-d" aria-hidden="true" style="--px:59.1%;--py:66.4%;--ps:4.5cqw;--pr:-15deg;--pd:-4.2s"></span>
-        <span class="petal-d" aria-hidden="true" style="--px:96.6%;--py:73.0%;--ps:5.1cqw;--pr:60deg;--pd:-4.9s"></span>
-        <span class="petal-d" aria-hidden="true" style="--px:6.8%;--py:22.1%;--ps:4.5cqw;--pr:10deg;--pd:-5.6s"></span>
-        <span class="petal-d" aria-hidden="true" style="--px:85.2%;--py:95.6%;--ps:5.7cqw;--pr:-25deg;--pd:-6.3s"></span>
-        <span class="petal-d" aria-hidden="true" style="--px:47.7%;--py:98.7%;--ps:4.5cqw;--pr:40deg;--pd:-7.0s"></span>
-        <span class="petal-d" aria-hidden="true" style="--px:17.0%;--py:66.4%;--ps:4.5cqw;--pr:-50deg;--pd:-7.7s"></span>
-        <span class="petal-d" aria-hidden="true" style="--px:67.0%;--py:98.2%;--ps:4.0cqw;--pr:20deg;--pd:-8.4s"></span>
+        <!-- 8. ЛЕПЕСТКИ-УКРАШЕНИЯ — стоят там же, где на макете (рисуются CSS) -->
+        <span class="petal-d" aria-hidden="true" style="--px:51.8%; --py:4.4%; --ps:5.7cqw; --pr:20deg; --pd:-0.0s"></span>
+        <span class="petal-d" aria-hidden="true" style="--px:60.5%; --py:4.4%; --ps:6.2cqw; --pr:-30deg; --pd:-0.7s"></span>
+        <span class="petal-d" aria-hidden="true" style="--px:81.4%; --py:8.1%; --ps:6.2cqw; --pr:50deg; --pd:-1.4s"></span>
+        <span class="petal-d" aria-hidden="true" style="--px:69.1%; --py:17.7%; --ps:5.8cqw; --pr:15deg; --pd:-2.1s"></span>
+        <span class="petal-d" aria-hidden="true" style="--px:84.1%; --py:19.4%; --ps:4.8cqw; --pr:-40deg; --pd:-2.8s"></span>
+        <span class="petal-d" aria-hidden="true" style="--px:88.8%; --py:62.1%; --ps:6.0cqw; --pr:35deg; --pd:-3.5s"></span>
+        <span class="petal-d" aria-hidden="true" style="--px:11.3%; --py:69.9%; --ps:5.3cqw; --pr:-15deg; --pd:-4.2s"></span>
+        <span class="petal-d" aria-hidden="true" style="--px:49.5%; --py:69.9%; --ps:3.8cqw; --pr:60deg; --pd:-4.9s"></span>
+        <span class="petal-d" aria-hidden="true" style="--px:36.7%; --py:72.0%; --ps:5.3cqw; --pr:10deg; --pd:-5.6s"></span>
+        <span class="petal-d" aria-hidden="true" style="--px:85.9%; --py:74.4%; --ps:5.0cqw; --pr:-25deg; --pd:-6.3s"></span>
+        <span class="petal-d" aria-hidden="true" style="--px:40.3%; --py:91.6%; --ps:5.0cqw; --pr:40deg; --pd:-7.0s"></span>
+        <span class="petal-d" aria-hidden="true" style="--px:16.8%; --py:97.7%; --ps:4.8cqw; --pr:-50deg; --pd:-7.7s"></span>
 
       </div>
     </section>
+
 
     <!-- ===================== АНКЕТА ГОСТЯ ===================== -->
     <section class="sec sec--ank" id="rsvp-section">
